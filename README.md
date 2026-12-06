@@ -1,9 +1,22 @@
+<div align="center">
+
 # SentinelForge
+
+**Open-source Detection-as-Code engine that turns security events into explainable, testable and reproducible detections.**
+
+Go · rules as versioned YAML · tested against fixtures · deterministic replays · MITRE ATT&CK mapping
 
 [![CI](https://github.com/di0rio/sentinel-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/di0rio/sentinel-forge/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-Open-source **Detection-as-Code** engine that turns security events into explainable, testable and reproducible detections.
+[**Quick start**](#quick-start) · [**Writing a rule**](#writing-a-rule) · [**Security model**](#security-model) · [**Roadmap**](#roadmap)
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/sentinel-forge-replay-light.png">
+  <img src=".github/assets/sentinel-forge-replay-dark.png" width="100%" alt="sentinelforge replay on a brute-force fixture: one HIGH detection with rule, group, window, threshold, MITRE technique and reason">
+</picture>
+
+</div>
 
 > **Status:** early development (pre-1.0). The detection core works end to end; APIs and rule format may still change.
 
@@ -16,7 +29,28 @@ Most detection logic lives in dashboards and ad-hoc queries: hard to review, har
 - **Every detection explains itself**: which rule and version, which events, which threshold, when.
 - **Deterministic**: windows use event time, so replaying the same events always yields the same result.
 
-## Demo
+## Overview
+
+### 1. Raw logs, not only JSON
+
+OpenSSH `auth.log` and nginx access logs are parsed into events. Lines that are not security events are counted and skipped, never fatal.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/sentinel-forge-nginx-light.png">
+  <img src=".github/assets/sentinel-forge-nginx-dark.png" width="100%" alt="sentinelforge replay --format nginx on a scan log: one MEDIUM Web Scanning detection">
+</picture>
+
+### 2. Rules are code
+
+Versioned YAML, strictly parsed and validated before anything runs, and reviewed in pull requests like any other change.
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/sentinel-forge-rules-light.png">
+  <img src=".github/assets/sentinel-forge-rules-dark.png" width="100%" alt="The AUTH-001 rule file next to the output of sentinelforge rules validate">
+</picture>
+
+<details>
+<summary>Text output</summary>
 
 ```text
 $ sentinelforge replay fixtures/authentication/brute-force.json
@@ -72,6 +106,8 @@ MITRE ATT&CK:  T1110 (credential-access)
 Reason:
 14 events matched type=authentication_failure, reaching the threshold of 10 within 60s.
 ```
+
+</details>
 
 ## Quick start
 
