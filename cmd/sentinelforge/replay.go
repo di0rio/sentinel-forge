@@ -110,7 +110,7 @@ func loadEvents(path, format string, year int) (events []event.Event, failed []s
 		return events, failed, 0, err
 	case formatSSHD:
 		if year < 0 || year > 9999 {
-			return nil, nil, 0, fmt.Errorf("--year %d is out of range", year)
+			return nil, nil, 0, fmt.Errorf("--year %d is out of range: use 1 to 9999, or leave it out for the current year", year)
 		}
 		return readLog(path, parser.NewSSHD(parser.WithYear(year)))
 	case formatNginx:
@@ -131,7 +131,7 @@ func (c *capReader) Read(p []byte) (int, error) {
 	n, err := c.r.Read(p)
 	c.left -= int64(n)
 	if c.left < 0 {
-		return n, fmt.Errorf("input exceeds %d bytes", maxInputBytes)
+		return n, fmt.Errorf("input exceeds %d bytes: split the file and replay each part", maxInputBytes)
 	}
 	return n, err
 }
